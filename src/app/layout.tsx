@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
-  preload: false, // rarely used (SKU only) — don't preload
+  preload: false, // rarely used — don't preload
 });
 
 const playfair = Playfair_Display({

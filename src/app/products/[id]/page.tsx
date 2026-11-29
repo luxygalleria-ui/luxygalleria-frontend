@@ -171,6 +171,11 @@ export default function ProductDetailPage() {
     }
   }, [product]);
 
+  // Keep the chosen quantity within the selected option's stock, however the option changed (size, flavor or thumbnail)
+  useEffect(() => {
+    setQty((q) => Math.max(1, Math.min(q, selectedStock)));
+  }, [selectedStock]);
+
   // Dynamically update document/tab title based on selected variant name or flavor
   useEffect(() => {
     if (product) {
@@ -498,9 +503,6 @@ export default function ProductDetailPage() {
               <p className="text-sm font-semibold text-[#8B5E34] mb-3">
                 Flavor: {selectedVariant.flavor}
               </p>
-            )}
-            {selectedVariant?.sku && (
-              <p className="text-xs text-slate-400 font-mono mb-3">SKU: {selectedVariant.sku}</p>
             )}
 
             {/* Tagline */}
