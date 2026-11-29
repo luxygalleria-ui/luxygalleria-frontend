@@ -49,7 +49,7 @@ function ProductCard({ product, isVisible, index }: { product: Product; isVisibl
       return;
     }
     const savedUser = localStorage.getItem("luxygalleria_user");
-    addToCart({
+    const added = addToCart({
       id: product.id,
       name: product.name,
       image: cardImages[0],
@@ -59,8 +59,11 @@ function ProductCard({ product, isVisible, index }: { product: Product; isVisibl
       size: product.size,
       quantity: 1,
       variantId: product.variantId,
+      // The card adds the first option, so cap by that option's stock (not the all-options total shown on the card)
+      stock: Number(product.variants?.[0]?.stock) || 0,
     });
-    const nextCount = cartCount + 1;
+    if (!added) return;
+    const nextCount = cartCount + added;
     showToast(`Added to cart. Cart now has ${nextCount} item${nextCount === 1 ? '' : 's'}.`, "success");
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);

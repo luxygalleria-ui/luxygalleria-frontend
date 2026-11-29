@@ -4,6 +4,9 @@ import { createContext, useContext, useState, useEffect, useRef, useCallback } f
 import axios from "axios";
 import { fixCloudinaryCloud } from '../lib/imageUtils';
 import { getAPIURL, sessionExpired } from '../lib/apiClient';
+import { addableQty, lineMax, MAX_QTY_PER_LINE } from '../lib/cartLimits';
+
+export { MAX_QTY_PER_LINE };
 
 /** Pages that need the account: a rejected session there goes to sign-in instead of continuing as a guest. */
 const ACCOUNT_PAGES = new Set(['/checkout', '/profile']);
@@ -19,6 +22,8 @@ export interface CartItem {
   quantity: number;
   weight?: number;
   variantId?: string;
+  /** Units in stock for this option when last seen; quantities are capped to it (the server re-checks). */
+  stock?: number;
   /** The chosen option was removed from the product: shown as unavailable, never swapped for another option. */
   unavailable?: boolean;
 }
@@ -40,7 +45,8 @@ export const parseWeightFromVolume = (volume: string): number | null => {
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (item: CartItem) => void;
+  /** Returns how many units were actually added (fewer, or 0, when stock runs out). */
+  addToCart: (item: CartItem) => number;
   updateQuantity: (id: string, qty: number, variantId?: string, size?: string) => void;
   removeItem: (id: string, variantId?: string, size?: string) => void;
   clearCart: () => Promise<void>;
@@ -69,6 +75,7 @@ const fromServerCart = (lines: any[]): CartItem[] =>
         quantity: item.quantity,
         weight: variant.weight || parseWeightFromVolume(variant.volume || '') || item.product.weight || 0,
         variantId: item.variantId || variant._id?.toString() || '',
+        stock: Number(variant.stock) || 0,
         ...(chosen ? {} : { unavailable: true }),
       };
     });
@@ -167,31 +174,47 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const sameLine = (i: CartItem, id: string, variantId?: string, size?: string) =>
     i.id === id && (variantId ? i.variantId === variantId : i.size === size);
 
-  const addToCart = async (item: CartItem) => {
+  const addToCart = (item: CartItem): number => {
+    const existing = cartItems.find(i => sameLine(i, item.id, item.variantId, item.size));
+    // Stock from the item (fresh from the page), else the cart line's last-seen figure
+    const max = lineMax(item.stock ?? existing?.stock);
+    const have = existing?.quantity || 0;
+    const added = addableQty(have, item.quantity, item.stock ?? existing?.stock);
+    if (added < item.quantity) {
+      showToast(max <= 0 ? `${item.name} is out of stock.`
+        : `Only ${max} of ${item.name} available${have ? ` and your cart already has ${have}` : ""}.${added ? ` Added ${added}.` : ""}`, "warning");
+    }
+    if (!added) return 0;
+
     setCartItems(prev => {
-      const existing = prev.find(i => sameLine(i, item.id, item.variantId, item.size));
-      const newCart = existing
-        ? prev.map(i => sameLine(i, item.id, item.variantId, item.size) ? { ...i, quantity: existing.quantity + item.quantity } : i)
-        : [...prev, item];
+      const line = prev.find(i => sameLine(i, item.id, item.variantId, item.size));
+      const newCart = line
+        ? prev.map(i => sameLine(i, item.id, item.variantId, item.size) ? { ...i, quantity: Math.min(i.quantity + added, max), stock: item.stock ?? i.stock } : i)
+        : [...prev, { ...item, quantity: added }];
       localStorage.setItem("luxygalleria_cart", JSON.stringify(newCart));
       return newCart;
     });
 
     const token = getToken();
     if (token) {
-      await enqueue(async () => {
+      enqueue(async () => {
         try {
-          await axios.post(`${getAPIURL()}/cart`, { productId: item.id, variantId: item.variantId, quantity: item.quantity, size: item.size },
+          await axios.post(`${getAPIURL()}/cart`, { productId: item.id, variantId: item.variantId, quantity: added, size: item.size },
             { headers: { Authorization: `Bearer ${token}` } });
         } catch (err) {
           await handleWriteError(err, token);
         }
       });
     }
+    return added;
   };
 
-  const updateQuantity = async (id: string, qty: number, variantId?: string, size?: string) => {
-    if (qty < 1) return;
+  const updateQuantity = async (id: string, requested: number, variantId?: string, size?: string) => {
+    const line = cartItems.find(i => sameLine(i, id, variantId, size));
+    const max = lineMax(line?.stock);
+    const qty = Math.min(requested, max);
+    if (qty < requested && line) showToast(max > 0 ? `Only ${max} of ${line.name} available.` : `${line.name} is out of stock. Please remove it from your cart.`, "warning");
+    if (qty < 1 || (line && qty === line.quantity && requested > line.quantity)) return;
     setCartItems(prev => {
       const newCart = prev.map(i => sameLine(i, id, variantId, size) ? { ...i, quantity: qty } : i);
       localStorage.setItem("luxygalleria_cart", JSON.stringify(newCart));

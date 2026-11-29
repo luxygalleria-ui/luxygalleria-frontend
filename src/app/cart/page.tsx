@@ -4,7 +4,7 @@ import ResilientImage from "../../components/common/ResilientImage";
 import Link from "next/link";
 import { ChevronRight, Minus, Plus, ShoppingBag, Trash2, ArrowRight } from "lucide-react";
 
-import { useCart } from "../../context/CartContext";
+import { useCart, MAX_QTY_PER_LINE } from "../../context/CartContext";
 import { useQuote, rupees, money, pricedLine } from "../../lib/checkoutQuote";
 import { getImageUrl } from '../../lib/imageUtils';
 
@@ -16,7 +16,6 @@ export default function CartPage() {
   const { quote, quoteError, isLoading: isLoadingShipping } = useQuote(cartItems);
 
   const subtotal = quote ? quote.subtotal : money(cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0));
-  const MAX_QTY_PER_LINE = 100; // the server's per-line limit
   const total = quote ? quote.grandTotal : subtotal;
 
   return (
@@ -96,6 +95,15 @@ export default function CartPage() {
                           This option is no longer available. Please remove it from your cart.
                         </p>
                       )}
+                      {(() => {
+                        // A cart saved before stock dropped (or before stock was known): say so, so checkout doesn't fail later
+                        const stock = pricedLine(quote, item, index).stock ?? item.stock;
+                        return !item.unavailable && typeof stock === "number" && item.quantity > stock ? (
+                          <p className="font-sans text-sm font-semibold text-red-600 mb-4">
+                            {stock > 0 ? `Only ${stock} in stock. Please reduce the quantity.` : "Out of stock. Please remove it from your cart."}
+                          </p>
+                        ) : null;
+                      })()}
                       {item.size && !item.unavailable && (
                         <p className="font-sans text-sm text-slate-500 mb-4 uppercase tracking-wider">
                           Size: <span className="font-semibold text-slate-700">{item.size}</span>
@@ -131,7 +139,7 @@ export default function CartPage() {
                           onClick={() => updateQuantity(item.id, item.quantity + 1, item.variantId, item.size)}
                           aria-label="Increase quantity"
                           // Stop at the server's stock figure (from the quote) and per-line limit instead of failing later
-                          disabled={item.quantity >= Math.min(pricedLine(quote, item, index).stock ?? MAX_QTY_PER_LINE, MAX_QTY_PER_LINE)}
+                          disabled={item.quantity >= Math.min(pricedLine(quote, item, index).stock ?? item.stock ?? MAX_QTY_PER_LINE, MAX_QTY_PER_LINE)}
                           className="w-11 h-11 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-40"
                         >
                           <Plus size={14} />
@@ -164,7 +172,7 @@ export default function CartPage() {
                     </div>
                     {quote.specialPackagingFee > 0 && (
                       <div className="flex justify-between items-center text-slate-600 font-sans">
-                        <span>Special packaging</span>
+                        <span>Chocolate &amp; temperature-sensitive packaging</span>
                         <span className="font-semibold text-slate-900">₹{quote.specialPackagingFee}</span>
                       </div>
                     )}

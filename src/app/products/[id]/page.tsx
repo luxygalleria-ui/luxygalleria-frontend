@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useToast } from "../../../context/ToastContext";
 import CartAnimation from "../../../components/CartAnimation";
-import { useCart, parseWeightFromVolume } from "../../../context/CartContext";
+import { useCart, parseWeightFromVolume, MAX_QTY_PER_LINE } from "../../../context/CartContext";
 import TaxLabel from "../../../components/common/TaxLabel";
 import { getImageUrl, getPlaceholderUrl } from "../../../lib/imageUtils";
 import ResilientImage from "../../../components/common/ResilientImage";
@@ -223,7 +223,7 @@ export default function ProductDetailPage() {
     }
     if (!product || !selectedVariant) return;
 
-    addToCart({
+    const added = addToCart({
       id: product.id,
       name: product.name,
       image: getImageUrl(selectedVariant?.image || product.images?.[0] || ""),
@@ -233,8 +233,10 @@ export default function ProductDetailPage() {
       size: selectedVariant.volume || "Standard",
       quantity: qty,
       variantId: selectedVariant._id || selectedVariant.id,
+      stock: selectedStock,
     });
-    const nextCount = cartCount + qty;
+    if (!added) return;
+    const nextCount = cartCount + added;
     showToast(`Added to cart. Cart now has ${nextCount} item${nextCount === 1 ? '' : 's'}.`, "success");
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
@@ -620,9 +622,9 @@ export default function ProductDetailPage() {
                   {qty}
                 </span>
                 <button
-                  onClick={() => setQty((q) => q + 1)}
+                  onClick={() => setQty((q) => Math.min(q + 1, selectedStock, MAX_QTY_PER_LINE))}
                   aria-label="Increase quantity"
-                  disabled={selectedStock <= 0}
+                  disabled={qty >= Math.min(selectedStock, MAX_QTY_PER_LINE)}
                   className="w-12 h-12 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-40"
                 >
                   <Plus size={16} />
