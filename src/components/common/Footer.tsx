@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { CONTACT } from "../../lib/contact";
+import FloatingActions from "./FloatingActions";
 
 const socials = [
   {
@@ -167,8 +168,10 @@ export default function Footer() {
                     {CONTACT.email.split("@")[0]}<wbr />@{CONTACT.email.split("@")[1]}
                   </a>
                 </li>
-                <li className="text-[13px] lg:text-[clamp(13px,1.5vw,14px)] text-slate-500 font-medium py-2 lg:py-1">
-                  {CONTACT.location}
+                <li>
+                  <a href={CONTACT.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${CONTACT.location}: get directions on Google Maps (opens in a new tab)`} className="text-[13px] lg:text-[clamp(13px,1.5vw,14px)] text-slate-500 hover:text-[#8B5E34] transition-colors font-medium flex items-center min-h-[44px] break-words lg:min-h-0 lg:inline-block lg:py-1">
+                    {CONTACT.location}
+                  </a>
                 </li>
                 <li>
                   <Link href="/contact-us" className="text-[13px] lg:text-[clamp(13px,1.5vw,14px)] text-slate-500 hover:text-[#8B5E34] transition-colors font-medium flex items-center min-h-[44px] break-words lg:min-h-0 lg:inline-block lg:py-1">
@@ -181,13 +184,13 @@ export default function Footer() {
         </div>
   
         {/* Bottom bar */}
+        {/* Bottom bar: the page ends here. WhatsApp / back-to-top sit in the bar itself, never over content. */}
         <div className="py-4 lg:py-6 border-t border-slate-200 flex flex-col md:flex-row items-center justify-center md:justify-between gap-4">
-          <p className="text-[clamp(11px,1vw,12px)] text-slate-500 text-center lg:text-left w-full">
+          <p className="text-[clamp(11px,1vw,12px)] text-slate-500 text-center md:text-left">
             © {new Date().getFullYear()} <span className="font-bold text-[#8B5E34]">Luxy Galleria</span>. All rights reserved.
           </p>
+          <FloatingActions />
         </div>
-        {/* Empty dock for the WhatsApp / back-to-top buttons: they show only while this whole strip is on screen */}
-        <div data-fab-dock aria-hidden="true" className="h-20" />
       </div>
     </footer>
   );

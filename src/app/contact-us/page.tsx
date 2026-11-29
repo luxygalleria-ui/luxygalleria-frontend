@@ -40,6 +40,8 @@ interface ContactCardData {
   secondary?: string;
   additional?: string[];
   href?: string;
+  /** Opens in a new tab (e.g. Google Maps) */
+  external?: boolean;
   ariaLabel: string;
 }
 
@@ -68,7 +70,9 @@ const CONTACT_CARDS: ContactCardData[] = [
     title: "Visit Our Store",
     primary: CONTACT.location,
     secondary: "Shop in-store or online",
-    ariaLabel: `Our store is in ${CONTACT.location}`,
+    href: CONTACT.mapsUrl,
+    external: true,
+    ariaLabel: `Get directions to our store in ${CONTACT.location} on Google Maps (opens in a new tab)`,
   },
 ];
 
@@ -137,7 +141,8 @@ function ContactCard({
           <a
             href={card.href}
             aria-label={card.ariaLabel}
-            className="font-semibold text-base md:text-lg text-[#5A3A1E] hover:text-[#8B5E34] transition-colors mb-2 block break-all"
+            {...(card.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className={`font-semibold text-base md:text-lg text-[#5A3A1E] hover:text-[#8B5E34] transition-colors mb-2 block ${card.external ? "underline decoration-[#A68B5B]/40 underline-offset-4 break-words" : "break-all"}`}
           >
             {card.primary}
           </a>

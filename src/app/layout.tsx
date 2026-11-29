@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/common/Navbar";
-import FloatingActions from "../components/common/FloatingActions";
 import Footer from "../components/common/Footer";
 import ScrollToTop from "../components/common/ScrollToTop";
 import MotionProvider from "../components/common/MotionProvider";
@@ -73,7 +72,6 @@ export default function RootLayout({
               {children}
             </div>
             <Footer />
-            <FloatingActions />
           </CartProvider>
         </ToastProvider>
         </MotionProvider>
