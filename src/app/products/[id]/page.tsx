@@ -607,8 +607,9 @@ export default function ProductDetailPage() {
                 <p className="font-sans font-semibold text-sm text-slate-700 uppercase tracking-[0.1em]">
                   Quantity
                 </p>
-                <span className={`text-xs font-bold uppercase tracking-widest ${selectedStock > 0 ? "text-green-600" : "text-red-500"}`}>
-                  {selectedStock > 0 ? "In Stock" : "Out of Stock"}
+                {/* Stock of the selected option, as set in admin / ERP */}
+                <span aria-live="polite" className={`text-xs font-bold uppercase tracking-widest ${selectedStock > 0 ? "text-[#8B5E34]" : "text-red-500"}`}>
+                  {selectedStock > 0 ? `In Stock · ${selectedStock} left` : "Out of Stock"}
                 </span>
               </div>
               <div className="inline-flex items-center border-2 border-slate-200 rounded-xl overflow-hidden">
@@ -641,7 +642,7 @@ export default function ProductDetailPage() {
                   type="button"
                   aria-label="Add to cart"
                   disabled={selectedStock <= 0}
-                  className={`inline-flex items-center justify-center gap-3 px-6 py-3 rounded-full font-bold text-sm uppercase tracking-widest transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#A68B5B]/50 focus:ring-offset-2 ${selectedStock <= 0 ? "bg-slate-200 text-slate-400 cursor-not-allowed" : added ? "bg-green-500 text-white" : "bg-slate-900 text-white hover:bg-slate-800"}`}
+                  className={`inline-flex items-center justify-center gap-3 px-6 py-3 rounded-full font-bold text-sm uppercase tracking-widest transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#A68B5B]/50 focus:ring-offset-2 ${selectedStock <= 0 ? "bg-slate-200 text-slate-400 cursor-not-allowed" : added ? "bg-[#8B5E34] text-white" : "bg-slate-900 text-white hover:bg-slate-800"}`}
                 >
                   {added ? (
                     <><Check size={18} /> Added</>

@@ -68,6 +68,8 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   const { showToast } = useToast();
 
   const isOutOfStock = (product.stock ?? 0) <= 0;
+  // Stock of the option this card adds (the first); the count shown matches what Add to Cart can take
+  const addStock = Number(product.variants?.[0]?.stock) || 0;
   const cardImages = product.images.length ? product.images : [getPlaceholderUrl("Product image unavailable")];
 
   const handleAddToCart = (e: React.MouseEvent<HTMLElement>) => {
@@ -87,7 +89,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       quantity: 1,
       variantId: product.variantId,
       // The card adds the first option, so cap by that option's stock (not the all-options total shown on the card)
-      stock: Number(product.variants?.[0]?.stock) || 0,
+      stock: addStock,
     });
     if (!added) return;
     const nextCount = cartCount + added;
@@ -159,8 +161,8 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           </div>
           <p className="font-bold text-[10px] uppercase tracking-wider text-red-600 mb-1">{product.dealBadge}</p>
           <p className="text-xs text-slate-500 line-clamp-1 mb-2">{product.benefit}</p>
-          <p className={`text-[10px] font-bold uppercase tracking-wider ${isOutOfStock ? "text-red-500" : "text-green-600"}`}>
-            {isOutOfStock ? "Out of Stock" : "In Stock"}
+          <p className={`text-[10px] font-bold uppercase tracking-wider ${isOutOfStock ? "text-red-500" : "text-[#8B5E34]"}`}>
+            {isOutOfStock ? "Out of Stock" : addStock > 0 ? `In Stock · ${addStock} left` : "In Stock"}
           </p>
         </div>
       </Link>
@@ -180,7 +182,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
               type="button"
               aria-label={`Add ${product.name} to cart`}
               className={`w-full min-h-[44px] text-white font-bold text-[10px] md:text-xs uppercase tracking-widest py-2 md:py-3 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#A68B5B]/50 focus:ring-offset-2 motion-reduce:transition-none ${isAdded
-                ? "bg-green-600 hover:bg-green-700"
+                ? "bg-[#8B5E34] hover:bg-[#6B4423]"
                 : "bg-slate-900 hover:bg-slate-800"
                 }`}
             >

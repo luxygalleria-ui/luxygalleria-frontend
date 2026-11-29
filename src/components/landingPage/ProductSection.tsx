@@ -150,7 +150,7 @@ function ProductCard({ product, isVisible, index }: { product: Product; isVisibl
               type="button"
               aria-label={`Add ${product.name} to cart`}
               className={`w-full inline-flex items-center justify-center text-center leading-none min-h-[44px] pl-[0.1em] text-white font-sans font-bold text-[10px] md:text-xs uppercase tracking-widest py-2 md:py-3 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#A68B5B]/50 focus:ring-offset-2 ${isAdded
-                  ? "bg-green-600 hover:bg-green-700"
+                  ? "bg-[#8B5E34] hover:bg-[#6B4423]"
                   : "bg-slate-500 hover:bg-slate-600"
                 }`}
             >
