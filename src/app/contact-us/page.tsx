@@ -127,11 +127,15 @@ function ContactCard({
                    md:group-hover:shadow-xl md:group-hover:-translate-y-1.5 transition-all duration-400 ease-out h-full"
         aria-label={`${card.title} contact information`}
       >
-        <div
-          className="icon-box w-16 h-16 rounded-2xl bg-[#8B5E34] flex items-center justify-center mx-auto mb-6 transition-all duration-400 ease-out md:group-hover:scale-110 md:group-hover:bg-[#6B4423] md:group-hover:shadow-md"
-        >
-          <card.Icon size={28} className="text-white" />
-        </div>
+        {(() => {
+          const iconCls = "icon-box w-16 h-16 rounded-2xl bg-[#8B5E34] flex items-center justify-center mx-auto mb-6 transition-all duration-400 ease-out md:group-hover:scale-110 md:group-hover:bg-[#6B4423] md:group-hover:shadow-md";
+          const icon = <card.Icon size={28} className="text-white" />;
+          // The icon follows the card's link too (e.g. the map pin opens Google Maps); one tab stop, on the text link below
+          return card.href ? (
+            <a href={card.href} tabIndex={-1} aria-hidden="true" className={iconCls}
+              {...(card.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{icon}</a>
+          ) : <div className={iconCls}>{icon}</div>;
+        })()}
 
         <h3 className="font-sans font-bold text-xl md:text-2xl text-slate-900 mb-3 transition-colors duration-400 md:group-hover:text-[#5A3A1E]">
           {card.title}
